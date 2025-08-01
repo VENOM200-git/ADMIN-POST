@@ -1,0 +1,681 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Panel</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 0;
+      transition: background-image 1s ease-in-out;
+      background-image: url('https://media.giphy.com/media/26tn33aiTi1jkl6H6/giphy.gif');
+      background-size: cover;
+      background-position: center;
+      background-attachment: fixed;
+    }
+    .tab-bar {
+      position: fixed;
+      bottom: 0;
+      width: 100%;
+      display: flex;
+      justify-content: space-around;
+      background-color: rgba(0, 0, 0, 0.6);
+    }
+    .tab-button {
+      flex: 1;
+      padding: 20px;
+      font-size: 24px;
+      color: #fff;
+      background-color: #4caf50;
+      border: none;
+      cursor: pointer;
+    }
+    .tab-button:hover {
+      background-color: #45a049;
+    }
+    .tab-content {
+      display: none;
+      padding: 20px;
+      padding-bottom: 120px;
+      min-height: 100vh;
+      color: #fff;
+    }
+    .tab-content.active {
+      display: block;
+    }
+    .preview {
+      max-width: 100%;
+      max-height: 400px;
+      height: auto;
+      margin-bottom: 20px;
+      object-fit: cover;
+      border-radius: 8px;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+    }
+    .form-group {
+      margin: 15px 0;
+    }
+    .form-group input {
+      width: 100%;
+      padding: 10px;
+      font-size: 18px;
+    }
+    #generateBtn {
+      font-size: 28px;
+      animation: disco 2s infinite;
+      padding: 20px;
+      margin: 20px auto;
+      display: block;
+      border: none;
+      cursor: pointer;
+      border-radius: 10px;
+      background: linear-gradient(45deg, #ff6b6b, #4ecdc4, #45b7d1, #f9ca24);
+      background-size: 400% 400%;
+      animation: disco 2s infinite, gradientShift 3s ease infinite;
+      color: white;
+      font-weight: bold;
+      text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+    }
+    @keyframes disco {
+      0% { transform: scale(1) rotate(0deg); }
+      25% { transform: scale(1.1) rotate(5deg); }
+      50% { transform: scale(1) rotate(0deg); }
+      75% { transform: scale(1.1) rotate(-5deg); }
+      100% { transform: scale(1) rotate(0deg); }
+    }
+    @keyframes gradientShift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    #codeOutput {
+      background: #000;
+      color: #0f0;
+      padding: 20px;
+      white-space: pre-wrap;
+      display: none;
+      position: relative;
+      border: 2px solid #0f0;
+      border-radius: 10px;
+      font-family: 'Courier New', monospace;
+      margin-top: 20px;
+      box-shadow: 0 0 20px rgba(0, 255, 0, 0.3);
+    }
+    #copyBtn {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: #fff;
+      color: #000;
+      border: none;
+      padding: 8px 15px;
+      cursor: pointer;
+      border-radius: 5px;
+      font-weight: bold;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+    }
+    #copyBtn:hover {
+      background: #f0f0f0;
+    }
+    #passwordInput {
+      font-size: 24px;
+      width: 100%;
+      padding: 20px;
+      border-radius: 10px;
+      border: 2px solid #4caf50;
+      background: rgba(255, 255, 255, 0.9);
+    }
+    #passwordForm {
+      text-align: center;
+      margin-top: 50px;
+      background: rgba(0, 0, 0, 0.7);
+      padding: 40px;
+      border-radius: 15px;
+      max-width: 400px;
+      margin: 50px auto;
+    }
+    #passwordForm button {
+      padding: 15px 30px;
+      font-size: 20px;
+      background: #4caf50;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      margin-top: 20px;
+    }
+    #passwordForm button:hover {
+      background: #45a049;
+    }
+    #generateSection {
+      text-align: center;
+    }
+    .post-button {
+      padding: 15px; 
+      font-size: 24px; 
+      background: lime; 
+      border-radius: 50%; 
+      animation: disco 1s infinite;
+      border: none;
+      cursor: pointer;
+      color: black;
+      font-weight: bold;
+    }
+    .loading-spinner {
+      display: none;
+      text-align: center;
+      margin: 20px 0;
+    }
+    .loading-gif {
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+    }
+    .social-preview {
+      background: white;
+      border-radius: 12px;
+      padding: 16px;
+      margin: 15px 0;
+      color: #333;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+      max-width: 400px;
+      margin: 15px auto;
+    }
+    .whatsapp-style {
+      background: #dcf8c6;
+      border-radius: 18px;
+      padding: 12px 16px;
+      margin: 10px 0;
+      position: relative;
+      max-width: 300px;
+    }
+    .whatsapp-style::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      right: -8px;
+      width: 0;
+      height: 0;
+      border: 8px solid transparent;
+      border-top-color: #dcf8c6;
+      border-bottom: 0;
+      margin-bottom: -8px;
+    }
+    .crop-container {
+      position: relative;
+      display: inline-block;
+      overflow: hidden;
+    }
+    .crop-overlay {
+      position: absolute;
+      border: 2px dashed #4caf50;
+      background: rgba(76, 175, 80, 0.1);
+      cursor: move;
+    }
+    #cropCanvas {
+      border: 2px solid #4caf50;
+      border-radius: 8px;
+      margin: 10px 0;
+    }
+  </style>
+</head>
+<body>
+  <div id="tab1" class="tab-content active">
+    <h1>UPLOAD CONTENT</h1>
+    <input type="file" id="fileInput" accept="image/*" style="padding: 15px; font-size: 18px; border: 2px solid #4caf50; border-radius: 8px; background: rgba(255,255,255,0.9); width: 100%; margin-bottom: 15px;">
+    
+    <!-- Loading Section -->
+    <div id="loadingSection" class="loading-spinner">
+      <img src="https://media.giphy.com/media/3oEjI6SIIHBdRxXI40/giphy.gif" alt="Loading..." class="loading-gif">
+      <p style="color: white; margin-top: 10px; font-weight: bold;">Processing your image...</p>
+    </div>
+
+    <div id="imagePreviewSection" style="display:none; margin-bottom: 20px; text-align: center;">
+      <img id="previewImg" class="preview" style="max-width: 300px; max-height: 300px;">
+      <div style="margin-top: 15px;">
+        <button onclick="openEditMode()" style="padding: 12px 25px; background: #4caf50; color: white; border: none; border-radius: 8px; cursor: pointer; font-size: 16px; margin-right: 10px;">✏️ Edit</button>
+        <button onclick="removeImage()" style="padding: 12px 25px; background: #f44336; color: white; border: none; border-radius: 8px; cursor: pointer; font-size: 16px;">🗑️ Remove</button>
+      </div>
+
+      <!-- Social Media Preview -->
+      <div class="social-preview">
+        <div style="display: flex; align-items: center; margin-bottom: 12px;">
+          <div style="width: 40px; height: 40px; background: #4caf50; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-right: 12px;">
+            <span style="color: white; font-weight: bold;">U</span>
+          </div>
+          <div>
+            <div style="font-weight: bold; font-size: 14px;">Your Post</div>
+            <div style="color: #666; font-size: 12px;">Just now • 🌍</div>
+          </div>
+        </div>
+        <img id="socialPreviewImg" style="width: 100%; border-radius: 8px; margin-bottom: 12px;">
+        <div id="socialDescription" style="font-size: 14px; line-height: 1.4;">Your amazing post description will appear here...</div>
+        <div style="margin-top: 12px; padding-top: 12px; border-top: 1px solid #eee; display: flex; justify-content: space-between; color: #666; font-size: 13px;">
+          <span>👍 Like</span>
+          <span>💬 Comment</span>
+          <span>📤 Share</span>
+        </div>
+      </div>
+
+      <!-- WhatsApp Style Preview -->
+      <div class="whatsapp-style">
+        <img id="whatsappPreviewImg" style="width: 100%; border-radius: 8px; margin-bottom: 8px;">
+        <div id="whatsappDescription" style="font-size: 14px; margin-bottom: 5px;">Your post description</div>
+        <div style="text-align: right; font-size: 11px; color: #666;">12:34 PM ✓✓</div>
+      </div>
+    </div>
+
+    <!-- Full-Screen Edit Modal -->
+    <div id="editModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.95); z-index: 1000; padding: 20px; box-sizing: border-box;">
+      <div style="height: 100%; display: flex; flex-direction: column;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+          <h2 style="color: white; margin: 0;">Edit Image</h2>
+          <button onclick="closeEditMode()" style="background: #f44336; color: white; border: none; padding: 10px 15px; border-radius: 5px; cursor: pointer; font-size: 16px;">✕ Close</button>
+        </div>
+        
+        <div style="flex: 1; display: flex; justify-content: center; align-items: center; margin-bottom: 20px;">
+          <div class="crop-container">
+            <img id="editImg" style="max-width: 90%; max-height: 60vh; object-fit: contain; border-radius: 10px;">
+            <div id="cropOverlay" class="crop-overlay" style="display: none;"></div>
+          </div>
+        </div>
+        
+        <!-- Crop Canvas Section -->
+        <div id="cropSection" style="display: none; text-align: center; margin-bottom: 20px;">
+          <h3 style="color: white;">Crop Preview</h3>
+          <canvas id="cropCanvas" width="300" height="300"></canvas>
+          <div style="margin-top: 10px;">
+            <button onclick="applyCrop()" style="padding: 10px 20px; background: #4caf50; color: white; border: none; border-radius: 5px; cursor: pointer; margin-right: 10px;">✓ Apply Crop</button>
+            <button onclick="cancelCrop()" style="padding: 10px 20px; background: #666; color: white; border: none; border-radius: 5px; cursor: pointer;">✗ Cancel</button>
+          </div>
+        </div>
+        
+        <div class="edit-tools" style="display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-bottom: 20px;">
+          <button onclick="startCrop()" style="padding: 12px 20px; background: #ff6b6b; color: white; border: none; border-radius: 8px; cursor: pointer; font-size: 14px;">🔲 Crop</button>
+          <button onclick="addFilter('brightness')" style="padding: 12px 20px; background: #4ecdc4; color: white; border: none; border-radius: 8px; cursor: pointer; font-size: 14px;">☀️ Brightness</button>
+          <button onclick="addFilter('contrast')" style="padding: 12px 20px; background: #45b7d1; color: white; border: none; border-radius: 8px; cursor: pointer; font-size: 14px;">🎭 Contrast</button>
+          <button onclick="addFilter('saturate')" style="padding: 12px 20px; background: #f9ca24; color: black; border: none; border-radius: 8px; cursor: pointer; font-size: 14px;">🌈 Saturation</button>
+          <button onclick="rotateImage()" style="padding: 12px 20px; background: #6c5ce7; color: white; border: none; border-radius: 8px; cursor: pointer; font-size: 14px;">🔄 Rotate</button>
+          <button onclick="resetImage()" style="padding: 12px 20px; background: #a0a0a0; color: white; border: none; border-radius: 8px; cursor: pointer; font-size: 14px;">↺ Reset</button>
+        </div>
+        
+        <div style="text-align: center;">
+          <button onclick="saveEdit()" style="padding: 15px 30px; background: #4caf50; color: white; border: none; border-radius: 8px; cursor: pointer; font-size: 16px; margin-right: 10px;">✓ Save</button>
+          <button onclick="cancelEdit()" style="padding: 15px 30px; background: #666; color: white; border: none; border-radius: 8px; cursor: pointer; font-size: 16px;">✗ Cancel</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Posting Loading -->
+    <div id="postingSection" class="loading-spinner">
+      <img src="https://media.giphy.com/media/jAYUbVXgESSti/giphy.gif" alt="Posting..." class="loading-gif">
+      <p style="color: white; margin-top: 10px; font-weight: bold;">Posting your content...</p>
+    </div>
+
+    <div id="postForm" style="display:none">
+      <div class="form-group">
+        <input type="text" id="description" placeholder="Post Description" required oninput="updatePreviews()">
+      </div>
+      <div class="form-group">
+        <input type="number" id="price" placeholder="Post Price (₦150 or ₦100)">
+      </div>
+      <div class="form-group">
+        <input type="text" id="whatsapp" placeholder="WhatsApp Number (+234...)" required>
+      </div>
+      <button onclick="submitPost()" class="post-button">POST</button>
+    </div>
+  </div>
+  
+  <div id="tab2" class="tab-content">
+    <div id="passwordForm">
+      <h2 style="color: white; margin-bottom: 20px;">Admin Access</h2>
+      <input type="password" id="passwordInput" placeholder="Insert your password">
+      <button onclick="checkPassword()">Enter</button>
+    </div>
+    <div id="generateSection" style="display:none">
+      <button id="generateBtn" onclick="generateCode()">GENERATE CODE</button>
+      <div id="codeOutput">
+        <button id="copyBtn" onclick="copyCode()">Copy</button>
+        <div id="codeContent"></div>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Owner Info Footer -->
+  <div style="position: fixed; bottom: 80px; left: 0; right: 0; background: rgba(0,0,0,0.8); color: white; padding: 15px; text-align: center; font-size: 14px; border-top: 2px solid #4caf50;">
+    <div style="display: flex; justify-content: center; gap: 20px; flex-wrap: wrap; align-items: center;">
+      <div style="display: flex; align-items: center; gap: 5px;">
+        <span style="font-size: 16px;">👤</span>
+        <span><strong>VENOM-MD, SURBU-ER</strong></span>
+      </div>
+      <div style="display: flex; align-items: center; gap: 5px;">
+        <span style="font-size: 16px;">📧</span>
+        <a href="mailto:samuelfosudo4@gmail.com" style="color: #4caf50; text-decoration: none;">samuelfosudo4@gmail.com</a>
+      </div>
+      <div style="display: flex; align-items: center; gap: 5px;">
+        <span style="font-size: 16px;">📱</span>
+        <a href="https://wa.me/2349162835238" style="color: #4caf50; text-decoration: none;" target="_blank">+234 916 283 5238</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="tab-bar">
+    <button class="tab-button" onclick="switchTab(1)">➕</button>
+    <button class="tab-button" onclick="switchTab(2)">⬇️</button>
+  </div>
+
+  <script>
+    const backgrounds = [
+      'https://media.giphy.com/media/26tn33aiTi1jkl6H6/giphy.gif',
+      'https://media.giphy.com/media/3o7abKhOpu0NwenH3O/giphy.gif',
+      'https://media.giphy.com/media/26gsspfbt1HfVQ9va/giphy.gif',
+      'https://media.giphy.com/media/xT9IgzoKnwFNmISR8I/giphy.gif',
+      'https://media.giphy.com/media/3o7abldj0b3rxrZUuU/giphy.gif',
+      'https://media.giphy.com/media/26tn8zKqmeuQhAgRq/giphy.gif',
+      'https://media.giphy.com/media/3o7abA4a0QCXtSxGN2/giphy.gif',
+      'https://media.giphy.com/media/xT9IgEYXnvyeJe6Q48/giphy.gif',
+      'https://media.giphy.com/media/3o7abCJnPhzjWJgOgE/giphy.gif',
+      'https://media.giphy.com/media/26gssIytJvy1b1THi/giphy.gif'
+    ];
+    let bgIndex = 0;
+    
+    // Change background every 5 seconds seamlessly
+    function changeBackground() {
+      bgIndex = (bgIndex + 1) % backgrounds.length;
+      const img = new Image();
+      img.onload = function() {
+        document.body.style.backgroundImage = `url('${backgrounds[bgIndex]}')`;
+      };
+      img.src = backgrounds[bgIndex];
+    }
+    
+    setInterval(changeBackground, 5000);
+
+    function switchTab(tab) {
+      document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+      document.getElementById(`tab${tab}`).classList.add('active');
+    }
+
+    let currentImage = null;
+    let imageFilters = {
+      brightness: 100,
+      contrast: 100,
+      saturate: 100,
+      rotate: 0
+    };
+    let cropData = { x: 0, y: 0, width: 0, height: 0 };
+    let isCropping = false;
+
+    document.getElementById('fileInput').addEventListener('change', function () {
+      const file = this.files[0];
+      if (file) {
+        // Show loading
+        document.getElementById('loadingSection').style.display = 'block';
+        
+        setTimeout(() => {
+          const reader = new FileReader();
+          reader.onload = function (e) {
+            currentImage = e.target.result;
+            document.getElementById('previewImg').src = e.target.result;
+            document.getElementById('editImg').src = e.target.result;
+            document.getElementById('socialPreviewImg').src = e.target.result;
+            document.getElementById('whatsappPreviewImg').src = e.target.result;
+            
+            // Hide loading and show content
+            document.getElementById('loadingSection').style.display = 'none';
+            document.getElementById('imagePreviewSection').style.display = 'block';
+            document.getElementById('postForm').style.display = 'block';
+            resetImage();
+          }
+          reader.readAsDataURL(file);
+        }, 1500); // Simulate processing time
+      }
+    });
+
+    function updatePreviews() {
+      const description = document.getElementById('description').value || 'Your amazing post description will appear here...';
+      document.getElementById('socialDescription').textContent = description;
+      document.getElementById('whatsappDescription').textContent = description;
+    }
+
+    function openEditMode() {
+      document.getElementById('editModal').style.display = 'block';
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeEditMode() {
+      document.getElementById('editModal').style.display = 'none';
+      document.getElementById('cropSection').style.display = 'none';
+      document.body.style.overflow = 'auto';
+      isCropping = false;
+    }
+
+    function startCrop() {
+      isCropping = true;
+      document.getElementById('cropSection').style.display = 'block';
+      
+      const img = document.getElementById('editImg');
+      const rect = img.getBoundingClientRect();
+      
+      // Create crop area (center 50% of image)
+      cropData = {
+        x: rect.width * 0.25,
+        y: rect.height * 0.25,
+        width: rect.width * 0.5,
+        height: rect.height * 0.5
+      };
+      
+      drawCropPreview();
+    }
+
+    function drawCropPreview() {
+      const canvas = document.getElementById('cropCanvas');
+      const ctx = canvas.getContext('2d');
+      const img = document.getElementById('editImg');
+      
+      // Clear canvas
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      
+      // Create a temporary image to crop
+      const tempImg = new Image();
+      tempImg.onload = function() {
+        // Calculate crop ratios
+        const scaleX = tempImg.width / img.clientWidth;
+        const scaleY = tempImg.height / img.clientHeight;
+        
+        const cropX = cropData.x * scaleX;
+        const cropY = cropData.y * scaleY;
+        const cropWidth = cropData.width * scaleX;
+        const cropHeight = cropData.height * scaleY;
+        
+        // Draw cropped image to canvas
+        ctx.drawImage(
+          tempImg,
+          cropX, cropY, cropWidth, cropHeight,
+          0, 0, canvas.width, canvas.height
+        );
+      };
+      tempImg.src = currentImage;
+    }
+
+    function applyCrop() {
+      const canvas = document.getElementById('cropCanvas');
+      const croppedImage = canvas.toDataURL();
+      
+      // Update all image previews with cropped version
+      currentImage = croppedImage;
+      document.getElementById('previewImg').src = croppedImage;
+      document.getElementById('editImg').src = croppedImage;
+      document.getElementById('socialPreviewImg').src = croppedImage;
+      document.getElementById('whatsappPreviewImg').src = croppedImage;
+      
+      cancelCrop();
+      alert('Crop applied successfully!');
+    }
+
+    function cancelCrop() {
+      document.getElementById('cropSection').style.display = 'none';
+      isCropping = false;
+    }
+
+    function saveEdit() {
+      const editImg = document.getElementById('editImg');
+      const previewImg = document.getElementById('previewImg');
+      previewImg.style.filter = editImg.style.filter;
+      previewImg.style.transform = editImg.style.transform;
+      previewImg.style.objectFit = editImg.style.objectFit;
+      
+      // Update social previews
+      document.getElementById('socialPreviewImg').style.filter = editImg.style.filter;
+      document.getElementById('socialPreviewImg').style.transform = editImg.style.transform;
+      document.getElementById('whatsappPreviewImg').style.filter = editImg.style.filter;
+      document.getElementById('whatsappPreviewImg').style.transform = editImg.style.transform;
+      
+      closeEditMode();
+      alert('Image changes saved!');
+    }
+
+    function cancelEdit() {
+      resetImage();
+      closeEditMode();
+    }
+
+    function removeImage() {
+      document.getElementById('imagePreviewSection').style.display = 'none';
+      document.getElementById('postForm').style.display = 'none';
+      document.getElementById('fileInput').value = '';
+      currentImage = null;
+    }
+
+    function addFilter(type) {
+      const img = document.getElementById('editImg');
+      switch(type) {
+        case 'brightness':
+          imageFilters.brightness = imageFilters.brightness === 100 ? 150 : 100;
+          break;
+        case 'contrast':
+          imageFilters.contrast = imageFilters.contrast === 100 ? 150 : 100;
+          break;
+        case 'saturate':
+          imageFilters.saturate = imageFilters.saturate === 100 ? 150 : 100;
+          break;
+      }
+      applyFilters();
+    }
+
+    function rotateImage() {
+      imageFilters.rotate = (imageFilters.rotate + 90) % 360;
+      applyFilters();
+    }
+
+    function applyFilters() {
+      const img = document.getElementById('editImg');
+      img.style.filter = `brightness(${imageFilters.brightness}%) contrast(${imageFilters.contrast}%) saturate(${imageFilters.saturate}%)`;
+      img.style.transform = `rotate(${imageFilters.rotate}deg)`;
+    }
+
+    function resetImage() {
+      imageFilters = { brightness: 100, contrast: 100, saturate: 100, rotate: 0 };
+      const img = document.getElementById('editImg');
+      img.style.filter = 'none';
+      img.style.transform = 'none';
+      img.style.objectFit = 'cover';
+    }
+
+    function submitPost() {
+      const desc = document.getElementById('description').value.trim();
+      const price = document.getElementById('price').value.trim();
+      const number = document.getElementById('whatsapp').value.trim();
+
+      if (!desc || !price || !number || !number.startsWith('+') || isNaN(price)) {
+        alert("Please fill all fields correctly");
+        return;
+      }
+
+      // Show posting loading
+      document.getElementById('postingSection').style.display = 'block';
+      document.getElementById('postForm').style.display = 'none';
+
+      setTimeout(() => {
+        const message = `Hello Admin, I'm interested in your post: ${desc} priced at ₦${price}`;
+        const link = `https://wa.me/${number.replace('+', '')}?text=${encodeURIComponent(message)}`;
+        
+        // Hide posting loading
+        document.getElementById('postingSection').style.display = 'none';
+        document.getElementById('postForm').style.display = 'block';
+        
+        alert("Post submitted successfully!\nWhatsApp Link: " + link);
+      }, 2000);
+    }
+
+    function checkPassword() {
+      const pass = document.getElementById('passwordInput').value;
+      if (pass === 'FREESTYLE') {
+        document.getElementById('passwordForm').style.display = 'none';
+        document.getElementById('generateSection').style.display = 'block';
+      } else {
+        alert("Incorrect password");
+      }
+    }
+
+    function generateCode() {
+      const sampleCode = `<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Generated Content</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 10px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        h1 {
+            color: #333;
+            text-align: center;
+        }
+        .content {
+            color: #666;
+            line-height: 1.6;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Generated Content from Supabase</h1>
+        <div class="content">
+            <p>This is sample generated HTML content with styling.</p>
+            <p>The content can be dynamically generated from your database.</p>
+        </div>
+    </div>
+</body>
+</html>`;
+      
+      document.getElementById('codeContent').innerText = sampleCode;
+      document.getElementById('codeOutput').style.display = 'block';
+    }
+
+    function copyCode() {
+      const code = document.getElementById('codeContent').innerText;
+      navigator.clipboard.writeText(code).then(() => {
+        alert("Code copied to clipboard!");
+      }).catch(() => {
+        alert("Failed to copy code");
+      });
+    }
+  </script>
+</body>
+</html>
